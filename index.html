@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeApp®️ - Time Tracking Reimagined</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="application-name" content="TimeApp®️">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TimeApp®️">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#312E81">
+    <meta name="theme-color" content="#312E81">
+
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+
+    <link rel="stylesheet" href="/fontawesome/css/all.min.css">
+    <style>
+        :root {
+            /* NEW DARK THEME: "Vibrant Indigo" */
+            --bg-primary: #1E1B4B; /* indigo-950 */
+            --bg-surface: #312E81; /* indigo-900 */
+            --border: #4338CA; /* indigo-700 */
+            --text-primary: #F8FAFC; /* slate-50 */
+            --text-secondary: #94A3B8; /* slate-400 */
+            --text-tertiary: #64748B; /* slate-500 */
+            --accent-primary: #22D3EE; /* cyan-400 */
+            --accent-hover: #67E8F9; /* cyan-300 */
+            --accent-primary-rgb: 34, 211, 238;
+            --success: #4ADE80; /* green-400 */
+            --success-hover: #86EFAC; /* green-300 */
+            --error: #F472B6; /* pink-400 */
+            --error-hover: #F9A8D4; /* pink-300 */
+            --shadow-color: rgba(34, 211, 238, 0.1);
+        }
+        
+        html.light {
+            /* REFRESHED LIGHT THEME: "Modern Professional" */
+            --bg-primary: #f8fafc; /* slate-50 */
+            --bg-surface: #ffffff;
+            --border: #e2e8f0; /* slate-200 */
+            --text-primary: #0f172a; /* slate-900 */
+            --text-secondary: #475569; /* slate-600 */
+            --text-tertiary: #94a3b8; /* slate-400 */
+            --accent-primary: #4f46e5;
+            --accent-hover: #6366f1;
+            --accent-primary-rgb: 79, 70, 229;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --error: #dc2626;
+            --error-hover: #b91c1c;
+            --shadow-color: rgba(0, 0, 0, 0.07);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .mono-font {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .card {
+            background-color: var(--bg-surface);
+            box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+            border-radius: 1rem; /* 16px */
+            border: 1px solid var(--border);
+            transition: box-shadow 150ms ease-out, transform 150ms ease-out;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
+        }
+        html.light .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+        .fade-in {
+            animation: fadeIn 150ms ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .slide-in-right {
+            animation: slideInRight 150ms ease-out;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .slide-out-right {
+            animation: slideOutRight 150ms ease-out;
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+        
+        /* PWA Install Button */
+        .pwa-install-btn {
+            background-color: var(--accent-primary);
+            color: var(--bg-primary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 150ms ease-out;
+        }
+
+        .pwa-install-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Responsiveness for PWA */
+        @media all and (display-mode: standalone) {
+          body {
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+          }
+        }
+    </style>
+<!-- Importmap usunięte - wszystkie zależności są teraz bundlowane lokalnie przez Vite -->
+  <script type="module" crossorigin src="/assets/index-D6tL8QhG.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CoP5tFnH.css">
+<link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
+<body class="bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    <div id="root"></div>
+<script>
+    let deferredPrompt;
+    let installPromptShown = false;
+
+    const notificationContainer = document.createElement('div');
+    notificationContainer.id = 'pwa-install-notification';
+    notificationContainer.style.cssText = 'position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--bg-surface); color: var(--text-primary); padding: 15px 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; display: none; align-items: center; gap: 15px; border: 1px solid var(--border);';
+notificationContainer.innerHTML = `
+	        <span style="font-weight: 600;">Zainstaluj aplikację TimeApp®️, aby korzystać z niej offline!</span>
+	        <button id="pwa-install-button-in-notification" class="pwa-install-btn" style="padding: 8px 15px; font-size: 14px; background-color: var(--accent-primary); color: var(--bg-primary); border: none; border-radius: 6px; cursor: pointer; transition: background-color: 0.2s;">Zainstaluj</button>
+	        <button id="pwa-dismiss-button" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 18px;">&times;</button>
+	    `;
+    document.body.appendChild(notificationContainer);
+
+    const installButtonInNotification = document.getElementById('pwa-install-button-in-notification');
+    const dismissButton = document.getElementById('pwa-dismiss-button');
+
+    function showInstallPromptNotification() {
+        // Sprawdzenie, czy aplikacja jest już zainstalowana (standalone)
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            return;
+        }
+        if (installPromptShown) return;
+        notificationContainer.style.display = 'flex';
+        installPromptShown = true;
+    }
+
+    function hideInstallPromptNotification() {
+        notificationContainer.style.display = 'none';
+    }
+
+    installButtonInNotification.addEventListener('click', (e) => {
+        hideInstallPromptNotification();
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                } else {
+                    console.log('User dismissed the install prompt');
+                }
+                deferredPrompt = null;
+            });
+        }
+    });
+
+    dismissButton.addEventListener('click', hideInstallPromptNotification);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Użycie setTimeout, aby dać czas na załadowanie interfejsu i uniknąć natychmiastowego, irytującego monitu
+        showInstallPromptNotification(); 
+    });
+
+    window.addEventListener('appinstalled', (evt) => {
+        console.log('App was installed.');
+        hideInstallPromptNotification();
+    });
+</script>
+</body>
+</html>

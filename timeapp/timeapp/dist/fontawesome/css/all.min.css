@@ -1,0 +1,5 @@
+/* FontAwesome placeholder - aplikacja używa głównie ikon solid */
+.fa, .fas, .far, .fal, .fab {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", sans-serif;
+  font-weight: 900;
+}
