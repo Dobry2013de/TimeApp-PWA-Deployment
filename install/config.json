@@ -1,0 +1,8 @@
+{
+  "app_name": "Window Measurements",
+  "database_type": "sqlite",
+  "database_name": "database.db",
+  "database_user": "",
+  "database_password": "",
+  "database_host": ""
+}
