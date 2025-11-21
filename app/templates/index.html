@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4a5568">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <title>Wymiary Okien</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+{% raw %}
+    <div id="app" class="max-w-4xl mx-auto p-4">
+        <h1 class="text-4xl font-bold text-center my-6">Aplikacja do Wymiarów Okien</h1>
+
+        <!-- Formularz dodawania projektu -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Nowy Projekt</h2>
+            <form @submit.prevent="createProject" class="space-y-4">
+                <div>
+                    <label for="newProjectName" class="block font-medium">Nazwa projektu</label>
+                    <input v-model="newProject.name" id="newProjectName" type="text" placeholder="Np. Dom klienta A" class="w-full p-2 border rounded mt-1" required>
+                </div>
+                <div>
+                    <label for="newProjectAddress" class="block font-medium">Adres</label>
+                    <textarea v-model="newProject.address" id="newProjectAddress" placeholder="Np. ul. Słoneczna 1, 00-001 Warszawa" class="w-full p-2 border rounded mt-1"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition">
+                    Stwórz Projekt
+                </button>
+            </form>
+        </div>
+
+        <!-- Lista projektów -->
+        <div class="space-y-4">
+            <h2 class="text-2xl font-semibold mb-4 border-b pb-2">Twoje Projekty</h2>
+            <div v-if="projects.length === 0" class="text-center text-gray-500">
+                <p>Nie masz jeszcze żadnych projektów. Dodaj nowy, aby rozpocząć.</p>
+            </div>
+            <div v-for="project in projects" :key="project.id" class="bg-white p-6 rounded-lg shadow-md cursor-pointer" @click="selectProject(project)">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold">{{ project.name }}</h3>
+                        <p class="text-gray-600">{{ project.address }}</p>
+                    </div>
+                    <div>
+                         <span class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full">{{ project.window_count }} okien</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal widoku projektu -->
+        <div v-if="selectedProject" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-full overflow-y-auto">
+                <div class="p-6 border-b flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold">{{ selectedProject.name }}</h2>
+                        <p class="text-gray-600">{{ selectedProject.address }}</p>
+                    </div>
+                    <button @click="closeProject" class="text-2xl font-bold">&times;</button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Formularz dodawania okna -->
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                         <h3 class="text-xl font-semibold mb-4">Dodaj Nowe Okno</h3>
+                         <form @submit.prevent="createWindow" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input v-model="newWindow.name" type="text" placeholder="Nazwa/Lokalizacja okna" class="p-2 border rounded" required>
+                            <input v-model.number="newWindow.width" type="number" step="0.01" placeholder="Szerokość (cm)" class="p-2 border rounded" required>
+                            <input v-model.number="newWindow.height" type="number" step="0.01" placeholder="Wysokość (cm)" class="p-2 border rounded" required>
+                            <textarea v-model="newWindow.notes" placeholder="Notatki (opcjonalnie)" class="p-2 border rounded md:col-span-2"></textarea>
+                            <button type="submit" class="bg-green-600 text-white font-bold py-2 px-4 rounded hover:bg-green-700 transition md:col-span-2">
+                                Dodaj Okno
+                            </button>
+                         </form>
+                    </div>
+
+                    <!-- Lista okien -->
+                    <h3 class="text-xl font-semibold mb-4">Zmierzone Okna</h3>
+                    <div class="space-y-3">
+                         <div v-if="windows.length === 0" class="text-center text-gray-500 py-4">
+                            <p>Brak okien w tym projekcie.</p>
+                        </div>
+                        <div v-for="window in windows" :key="window.id" class="bg-white p-4 rounded-lg border flex justify-between items-center">
+                            <div>
+                                <p class="font-bold">{{ window.name }}</p>
+                                <p class="text-gray-700">{{ window.width }} cm x {{ window.height }} cm</p>
+                                <p v-if="window.notes" class="text-sm text-gray-500 mt-1">Notatki: {{ window.notes }}</p>
+                            </div>
+                            <button @click="deleteWindow(window.id)" class="bg-red-500 text-white font-bold py-1 px-3 rounded text-sm hover:bg-red-600 transition">
+                                Usuń
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                 <div class="p-6 bg-gray-50 border-t flex justify-end space-x-4">
+                    <button @click="deleteProject(selectedProject.id)" class="bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 transition">
+                        Usuń Projekt
+                    </button>
+                    <button @click="closeProject" class="bg-gray-600 text-white font-bold py-2 px-4 rounded hover:bg-gray-700 transition">
+                        Zamknij
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endraw %}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

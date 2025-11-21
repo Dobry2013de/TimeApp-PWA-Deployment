@@ -1,0 +1,5 @@
+Options +ExecCGI
+AddHandler cgi-script .cgi
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ app/index.cgi/$1 [L]
