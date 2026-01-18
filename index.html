@@ -1,198 +1,727 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TimeApp®️ - Time Tracking Reimagined</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cennik 2025/2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #9ca3af;
+      --accent: #22d3ee;
+      --accent-2: #67e8f9;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --note: #fbbf24;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+    h1 { text-align: center; color: var(--accent-2); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 1.5rem; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 2rem 0 0.75rem; color: var(--accent-2); border-bottom: 2px solid var(--accent); padding-bottom: 0.4rem; }
+    h3 { font-size: 1.05rem; font-weight: 700; color: var(--accent); margin: 1.25rem 0 0.5rem; }
+    p, td, th { line-height: 1.1; }
+
+    #category-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+    .category-link { background: var(--panel); color: var(--muted); padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; transition: 0.2s ease; border: 1px solid var(--border); }
+    .category-link:hover { background: var(--accent); color: #0b1220; }
+
+    .search-box { margin: 1rem 0 0.5rem; }
+    .search-input { width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem; border: 1px solid var(--border); background: #0b1220; color: #fff; outline: none; transition: border 0.2s ease, box-shadow 0.2s ease; }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2); }
+
+    table { width: 100%; border-collapse: collapse; color: inherit; }
+    th, td { padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; font-size: 0.88rem; }
+    th { background: #111827; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.76rem; color: var(--muted); }
+    tr:hover { background: #182234; }
+    .product-name { font-weight: 800; color: #f8fafc; }
+    .product-details { color: var(--muted); font-size: 0.8rem; margin-left: 0.35rem; font-weight: 600; }
+    .note { color: var(--note); font-size: 0.78rem; margin-left: 0.35rem; font-style: italic; font-weight: 700; }
+    .product-price { font-weight: 900; color: var(--accent-2); text-align: right; }
+    .add-btn { background: #0ea5e9; color: #0b1220; border: none; border-radius: 0.5rem; padding: 0.32rem 0.55rem; font-weight: 800; cursor: pointer; transition: transform 0.15s ease, opacity 0.2s ease; font-size: 0.82rem; }
+    .add-btn:hover { transform: translateY(-1px); }
+    .add-btn:disabled { background: #1f2a3d; color: #6b7280; cursor: not-allowed; opacity: 0.6; }
+
+    .table-wrapper { width: 100%; overflow-x: auto; border-radius: 0.75rem; border: 1px solid var(--border); background: rgba(17, 24, 39, 0.7); }
+
+    /* Cart */
+    .cart-widget { position: fixed; right: 16px; bottom: 16px; width: min(360px, 92vw); background: #0c1324; border: 1px solid var(--border); border-radius: 1rem; box-shadow: 0 20px 60px rgba(0,0,0,0.45); z-index: 50; padding: 0.75rem; backdrop-filter: none; transition: all 0.3s ease-in-out; transform: translateZ(0); }
+    .cart-widget.collapsed { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .cart-widget.collapsed .cart-list, .cart-widget.collapsed .cart-footer { display: none; }
+    .cart-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; cursor: pointer; }
+    .cart-title { font-weight: 800; letter-spacing: -0.02em; color: var(--accent-2); }
+    .cart-list { max-height: 280px; overflow-y: auto; margin: 0.5rem 0; padding-right: 0.2rem; }
+    .cart-item { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; padding: 0.4rem; border: 1px solid var(--border); border-radius: 0.6rem; background: #0f172a; margin-bottom: 0.35rem; }
+    .cart-item h4 { margin: 0; font-size: 0.95rem; font-weight: 800; }
+    .cart-meta { font-size: 0.8rem; color: var(--muted); }
+    .qty-controls { display: flex; align-items: center; gap: 0.35rem; }
+    .qty-input { width: 56px; padding: 0.25rem; border-radius: 0.5rem; border: 1px solid var(--border); background: #0b1220; color: #fff; text-align: center; }
+    .cart-price { font-weight: 900; color: var(--accent-2); font-size: 0.95rem; }
+    .remove-btn { background: transparent; color: var(--muted); border: none; cursor: pointer; font-size: 0.9rem; }
+    .cart-footer { display: grid; gap: 0.35rem; margin-top: 0.5rem; }
+    .cart-total { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1rem; }
+    .cart-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 0.7rem; padding: 0.55rem 0.8rem; font-weight: 800; cursor: pointer; transition: transform 0.15s ease, opacity 0.2s ease; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #0b1220; }
+    .btn-secondary { background: #1f2937; color: #e5e7eb; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+    /* Shipping modal */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 70; padding: 1rem; transform: translateZ(0); }
+    .overlay.active { display: flex; }
+    .modal { width: min(520px, 95vw); background: #0b1220; border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-weight: 800; color: var(--accent-2); margin: 0; }
+    .modal-sub { color: rgba(229,231,235,0.45); font-size: 0.9rem; margin-top: 0.2rem; font-weight: 700; }
+    .ship-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.5rem; margin: 0.9rem 0; }
+    .ship-btn { border: 1px solid var(--border); background: #111827; color: #e5e7eb; border-radius: 0.75rem; padding: 0.7rem 0.5rem; text-align: center; font-weight: 800; cursor: pointer; transition: 0.2s ease; display: grid; gap: 0.35rem; }
+    .ship-btn .icon { display: flex; justify-content: center; }
+    .ship-btn svg { width: 28px; height: 28px; color: var(--accent-2); }
+    .ship-btn.active { border-color: var(--accent); background: #112032; color: var(--accent-2); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18); }
+    .form-grid { display: grid; gap: 0.6rem; }
+    .form-row { display: grid; gap: 0.35rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    label { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+    .input { width: 100%; padding: 0.6rem 0.75rem; border-radius: 0.65rem; border: 1px solid var(--border); background: #0f172a; color: #fff; outline: none; }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2); }
+    .shipping-note { color: rgba(229,231,235,0.5); font-size: 0.9rem; margin-top: 0.35rem; font-style: italic; }
+
+    .no-results { text-align: center; padding: 1.5rem; color: var(--muted); }
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.2rem; }
+      th, td { font-size: 0.82rem; padding: 0.28rem 0.3rem; }
+      .cart-widget { position: fixed; inset: auto 8px 8px 8px; width: auto; }
+      .cart-list { max-height: 220px; }
+      .cart-item { grid-template-columns: 1fr; }
+      .qty-controls { justify-content: space-between; }
+      .ship-options { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cennik 2025/2026</h1>
+
+    <div id="category-nav" class="my-4"></div>
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="text" placeholder="Szukaj produktów...">
+    </div>
+    <div id="no-results" class="no-results hidden">
+      <p class="text-xl font-semibold">Brak wyników</p>
+      <p class="mt-2">Nie znaleziono produktów pasujących do Twojego zapytania.</p>
+    </div>
+
+    <!-- Cart Widget -->
+    <aside class="cart-widget collapsed" aria-label="Koszyk">
+      <div class="cart-header">
+        <div>
+          <div class="cart-title">Koszyk</div>
+          <small id="shipping-label" class="text-sm text-gray-400">Dostawa: nie wybrano</small>
+        </div>
+        <button id="clearCart" class="btn btn-secondary" type="button">Wyczyść</button>
+      </div>
+      <div id="cart-list" class="cart-list"></div>
+      <div class="cart-footer">
+        <div class="cart-total"><span>Suma produktów</span><span id="subtotal">0 zł</span></div>
+        <div class="cart-total text-sm text-gray-300"><span>Wysyłka</span><span id="shipping-fee">0 zł</span></div>
+        <div class="cart-total text-lg"><span>Razem</span><span id="grand-total">0 zł</span></div>
+        <div class="cart-actions">
+          <button id="openShipping" class="btn btn-primary" type="button">Gotowe, przejdź dalej</button>
+          <button id="exportBtn" class="btn btn-secondary" type="button">Export HTML</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Shipping Modal -->
+    <div id="shippingOverlay" class="overlay" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Dane do wysyłki</h3>
+            <div class="modal-sub">wybierz kraj..</div>
+          </div>
+          <button id="closeShipping" class="btn btn-secondary" type="button">Zamknij</button>
+        </div>
+        <div class="ship-options">
+          <button class="ship-btn" data-type="pl" data-fee="50">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"></path><path d="M4 12h16" fill="currentColor" stroke="none"></path></svg>
+            </div>
+            <div>Polska</div>
+          </button>
+          <button class="ship-btn" data-type="ue" data-fee="90">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m3.6 9 2.4 1-2.4 1 2.4 1-2.4 1m16.8-4-2.4 1 2.4 1-2.4 1 2.4 1M12 3.2l1 2.4 1-2.4 1 2.4 1-2.4m-6 17.6 1-2.4 1 2.4 1-2.4 1 2.4"></path></svg>
+            </div>
+            <div>Unia Europejska</div>
+          </button>
+          <button class="ship-btn" data-type="world" data-fee="120">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"></path></svg>
+            </div>
+            <div>Reszta świata</div>
+          </button>
+        </div>
+        <div id="shipping-form" class="form-grid"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCT SECTIONS -->
+
+    <section id="androchem">
+      <h2>ANDROCHEM</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Produkt</th><th>Cena</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="product-name">TestoBase</span> <span class="product-details">(50 mg) – 10 ml vial</span></td><td class="product-price">67 zł</td></tr>
+            <tr><td><span class="product-name">Testosteron P</span> <span class="product-details">(100 mg) – 10 ml vial</span></td><td class="product-price">58 zł</td></tr>
+            <tr><td><span class="product-name">Test Phenylprop.</span> <span class="product-details">(150 mg) – 10 ml vial</span></td><td class="product-price">63 zł</td></tr>
+            <tr><td><span class="product-name">Testosteron E</span> <span class="product-details">(250 mg) – 10 ml vial</span></td><td class="product-price">68 zł</td></tr>
+            <tr><td><span class="product-name">Testosteron C</span> <span class="product-details">(250 mg) – 10 ml vial</span></td><td class="product-price">68 zł</td></tr>
+            <tr><td><span class="product-name">Testosteron Mix</span> <span class="product-details">(250 mg) – 10 ml vial</span></td><td class="product-price">68 zł</td></tr>
+            <tr><td><span class="product-name">TestMix 400</span> <span class="product-details">– 10 ml vial</span></td><td class="product-price">84 zł</td></tr>
+            <tr><td><span class="product-name">NPP</span> <span class="product-details">(100 mg) – 10 ml vial</span></td><td class="product-price">74 zł</td></tr>
+            <tr><td><span class="product-name">Nandrolon/Deca</span> <span class="product-details">(200 mg) – 10 ml vial</span></td><td class="product-price">89 zł</td></tr>
+            <tr><td><span class="product-name">NandroMix</span> <span class="product-details">(300 mg) – 10 ml vial</span></td><td class="product-price">99 zł</td></tr>
+            <tr><td><span class="product-name">Masteron P</span> <span class="product-details">(100 mg) – 10 ml vial</span></td><td class="product-price">89 zł</td></tr>
+            <tr><td><span class="product-name">Masteron E</span> <span class="product-details">(200 mg) – 10 ml vial</span> <span class="note">(brak)</span></td><td class="product-price">115 zł</td></tr>
+            <tr><td><span class="product-name">Trenbolon A</span> <span class="product-details">(100 mg) – 10 ml vial</span></td><td class="product-price">95 zł</td></tr>
+            <tr><td><span class="product-name">Trenbolon E</span> <span class="product-details">(200 mg) – 10 ml vial</span></td><td class="product-price">115 zł</td></tr>
+            <tr><td><span class="product-name">Tri-Tren</span> <span class="product-details">(200 mg) – 10 ml vial</span></td><td class="product-price">115 zł</td></tr>
+            <tr><td><span class="product-name">DHB</span> <span class="product-details">(100 mg)– 10 ml vial</span></td><td class="product-price">89 zł</td></tr>
+            <tr><td><span class="product-name">Boldenon U.</span> <span class="product-details">(300 mg) – 10 ml vial</span></td><td class="product-price">89 zł</td></tr>
+            <tr><td><span class="product-name">Tri-Bold</span> <span class="product-details">(300 mg) – 10 ml vial</span></td><td class="product-price">89 zł</td></tr>
+            <tr><td><span class="product-name">Metanabol inj.</span> <span class="product-details">(50 mg) – 10 ml vial</span></td><td class="product-price">67 zł</td></tr>
+            <tr><td><span class="product-name">Primobolan</span> <span class="product-details">(100 mg) – 10 ml vial</span></td><td class="product-price">150 zł</td></tr>
+            <tr><td><span class="product-name">Trestolone/Ment</span> <span class="product-details">(50 mg) – 10 ml vial</span></td><td class="product-price">150 zł</td></tr>
+            <tr><td><span class="product-name">One-Rip</span> <span class="product-details">(200 mg) – 10 ml vial</span></td><td class="product-price">99 zł</td></tr>
+            <tr><td><span class="product-name">Metanabol tab</span> <span class="product-details">(15 mg/100 tab)</span></td><td class="product-price">58 zł</td></tr>
+            <tr><td><span class="product-name">Winstrol tab</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">58 zł</td></tr>
+            <tr><td><span class="product-name">Oxandrolon</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">130 zł</td></tr>
+            <tr><td><span class="product-name">Turanabol</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">80 zł</td></tr>
+            <tr><td><span class="product-name">Anapolon</span> <span class="product-details">(25 mg/100 tab)</span></td><td class="product-price">73 zł</td></tr>
+            <tr><td><span class="product-name">Clenbuterol</span> <span class="product-details">(20 mcg/100 tab)</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">Halotestin</span> <span class="product-details">(10 mg/50 tab)</span></td><td class="product-price">185 zł</td></tr>
+            <tr><td><span class="product-name">Superdrol</span> <span class="product-details">(10 mg/50 tab)</span></td><td class="product-price">73 zł</td></tr>
+            <tr><td><span class="product-name">Proviron</span> <span class="product-details">(25 mg/50 tab)</span></td><td class="product-price">85 zł</td></tr>
+            <tr><td><span class="product-name">Clomid</span> <span class="product-details">(50 mg/50 tab)</span></td><td class="product-price">60 zł</td></tr>
+            <tr><td><span class="product-name">Cialis</span> <span class="product-details">(30 tab)</span></td><td class="product-price">50 zł</td></tr>
+            <tr><td><span class="product-name">Tri-Bulk 300 mg</span> <span class="product-details">(TestE 120/Deka 90/Bold 90)</span></td><td class="product-price">93 zł</td></tr>
+            <tr><td><span class="product-name">HGH</span> <span class="product-details">(100 iu)</span></td><td class="product-price">480 zł</td></tr>
+            <tr><td><span class="product-name">HGH</span> <span class="product-details">(100 iu liquid)</span></td><td class="product-price">480 zł</td></tr>
+            <tr><td><span class="product-name">Melanotan2</span> <span class="product-details">(10 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">GHRP-6</span> <span class="product-details">(10 mg/vial)</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">GHRP-2</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">42 zł</td></tr>
+            <tr><td><span class="product-name">CJC</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">Epitalon</span> <span class="product-details">(10 mg/vial0</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">GHK-Cu</span> <span class="product-details">(20 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">Fragment 176-191</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">72 zł</td></tr>
+            <tr><td><span class="product-name">Dsip</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">CJC z Dac</span> <span class="product-details">(2 mg/vial)</span></td><td class="product-price">85 zł</td></tr>
+            <tr><td><span class="product-name">Semax inj</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">Selank ink</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">PT-141 inj</span> <span class="product-details">(10 mg/vial)</span></td><td class="product-price">58 zł</td></tr>
+            <tr><td><span class="product-name">BPC-157 inj</span> <span class="product-details">(5 mg/vial)</span></td><td class="product-price">52 zł</td></tr>
+            <tr><td><span class="product-name">BPC Oral</span> <span class="product-details">(250 mcg/50 tab)</span></td><td class="product-price">75 zł</td></tr>
+            <tr><td><span class="product-name">TB-500</span> <span class="product-details">(2 mg/vial)</span></td><td class="product-price">56 zł</td></tr>
+            <tr><td><span class="product-name">MK-677</span> <span class="product-details">(30 mg/30 tab)</span></td><td class="product-price">95 zł</td></tr>
+            <tr><td><span class="product-name">Exe</span> <span class="product-details">(25 mg/30 tab)</span></td><td class="product-price">83 zł</td></tr>
+            <tr><td><span class="product-name">Salbutamol</span> <span class="product-details">(8 mg/100 tab)</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">HCG</span> <span class="product-details">5000 iu</span></td><td class="product-price">85 zł</td></tr>
+            <tr><td><span class="product-name">Nolvadex</span> <span class="product-details">(20 mg/50 tab)</span></td><td class="product-price">50 zł</td></tr>
+            <tr><td><span class="product-name">Letrozole</span> <span class="product-details">(2.5 mg/50 tab)</span></td><td class="product-price">65 zł</td></tr>
+            <tr><td><span class="product-name">Cardarine (GW)</span> <span class="product-details">(10 mg/50 tab)</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">HMG</span> <span class="product-details">150 iu</span></td><td class="product-price">65 zł</td></tr>
+            <tr><td><span class="product-name">Epistane</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">80 zł</td></tr>
+            <tr><td><span class="product-name">Yohimbine</span> <span class="product-details">(5 mg/100 tab)</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">YK-11</span> <span class="product-details">(10 mg/30 tab)</span></td><td class="product-price">85 zł</td></tr>
+            <tr><td><span class="product-name">Ostaryna</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">Cabaser</span> <span class="product-details">(0.5 mg/40 tab)</span></td><td class="product-price">165 zł</td></tr>
+            <tr><td><span class="product-name">Vardenfil</span> <span class="product-details">(20 mg/30 tab)</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">T3</span> <span class="product-details">(20 mcg/100 tab)</span></td><td class="product-price">53 zł</td></tr>
+            <tr><td><span class="product-name">T4</span> <span class="product-details">(100 mcg/100 tab)</span></td><td class="product-price">53 zł</td></tr>
+            <tr><td><span class="product-name">Yk Myostine</span> <span class="product-details">(10 mg/50 tab)</span></td><td class="product-price">95 zł</td></tr>
+            <tr><td><span class="product-name">LGD</span> <span class="product-details">(10 mg/50 tab)</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">RAD</span> <span class="product-details">(10 mg/100 tab)</span></td><td class="product-price">90 zł</td></tr>
+            <tr><td><span class="product-name">Tirzepatide</span> <span class="product-details">5 mg</span></td><td class="product-price">190 zł</td></tr>
+            <tr><td><span class="product-name">Semaglutide</span> <span class="product-details">2 mg</span></td><td class="product-price">120 zł</td></tr>
+            <tr><td><span class="product-name">Hexarelin</span> <span class="product-details">10mg</span></td><td class="product-price">65 zł</td></tr>
+            <tr><td><span class="product-name">Ipamorelin</span> <span class="product-details">10mg</span></td><td class="product-price">65 zł</td></tr>
+            <tr><td><span class="product-name">Retratutide</span> <span class="product-details">5mg</span></td><td class="product-price">160 zł</td></tr>
+            <tr><td><span class="product-name">MOTS-C</span> <span class="product-details">10mg</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">Elampipretide</span> <span class="product-details">20mg</span></td><td class="product-price">60 zł</td></tr>
+            <tr><td><span class="product-name">IGF-LR3</span> <span class="product-details">100mcg*10</span></td><td class="product-price">450 zł</td></tr>
+            <tr><td><span class="product-name">SLU-PP-332</span> <span class="product-details">250mcg/100 tab</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">SR9011</span> <span class="product-details">10mg/100 tab</span></td><td class="product-price">75 zł</td></tr>
+            <tr><td><span class="product-name">S-23</span> <span class="product-details">10mg/100 tab</span></td><td class="product-price">70 zł</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="bat-lab">
+      <h2>BAT-LAB</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="product-name">HGH</span> <span class="product-details">10*15 iu</span></td><td class="product-price">650 zł</td></tr>
+            <tr><td><span class="product-name">RETATRUTIDE</span> <span class="product-details">10 mg</span> <span class="note">(odchudzanie)</span></td><td class="product-price">280 zł</td></tr>
+            <tr><td><span class="product-name">HCG</span> <span class="product-details">5000 iu</span></td><td class="product-price">65 zł</td></tr>
+            <tr><td><span class="product-name">OZEMPIC</span> <span class="product-details">10 mg</span></td><td class="product-price">160 zł</td></tr>
+            <tr><td><span class="product-name">MELANOTAN 2</span> <span class="product-details">10 mg</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">BPC</span> <span class="product-details">10mg</span></td><td class="product-price">85 zł</td></tr>
+            <tr><td><span class="product-name">MOTS-C</span> <span class="product-details">10 mg</span></td><td class="product-price">90 zł</td></tr>
+            <tr><td><span class="product-name">Tirzapatide</span> <span class="product-details">30 mg</span></td><td class="product-price">300 zł</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="elite-labs">
+      <h2>ELITE LABORATORIES</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="product-name">Prop</span> <span class="product-details">100 mg – 10 ml vial</span></td><td class="product-price">30 zł</td></tr>
+            <tr><td><span class="product-name">Cypio</span> <span class="product-details">250 mg – 10 ml vial</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">Enan</span> <span class="product-details">250 mg – 10 ml vial</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">Susta</span> <span class="product-details">250 mg – 10 ml vial</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">Deka</span> <span class="product-details">200 mg – 10 ml vial</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">Npp</span> <span class="product-details">100 mg – 10 ml vial</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">Bold</span> <span class="product-details">250 mg – 10 ml vial</span></td><td class="product-price">50 zł</td></tr>
+            <tr><td><span class="product-name">Tren A</span> <span class="product-details">100mg – 10 ml vial</span></td><td class="product-price">70 zł</td></tr>
+            <tr><td><span class="product-name">Tren E</span> <span class="product-details">200 mg – 10 ml vial</span></td><td class="product-price">80 zł</td></tr>
+            <tr><td><span class="product-name">Master P</span> <span class="product-details">100 mg – 10 ml vial</span> <span class="note">(brak)</span></td><td class="product-price">60 zł</td></tr>
+            <tr><td><span class="product-name">Master E</span> <span class="product-details">200 mg – 10 ml vial</span> <span class="note">(brak)</span></td><td class="product-price">70 zł</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
     
-    <!-- PWA Meta Tags -->
-    <meta name="application-name" content="TimeApp®️">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="TimeApp®️">
-    <meta name="format-detection" content="telephone=no">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="msapplication-TileColor" content="#312E81">
-    <meta name="theme-color" content="#312E81">
+    <section id="pureveda">
+      <h2>PUREVEDA</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="product-name">TB500</span> <span class="product-details">10 mg</span></td><td class="product-price">50 zł</td></tr>
+            <tr><td><span class="product-name">BPC</span> <span class="product-details">10MG</span></td><td class="product-price">80 zł</td></tr>
+            <tr><td><span class="product-name">HCG</span> <span class="product-details">5000jm</span></td><td class="product-price">55 zł</td></tr>
+            <tr><td><span class="product-name">Retratutide</span> <span class="product-details">10mg</span></td><td class="product-price">110 zł</td></tr>
+            <tr><td><span class="product-name">Mt2</span> <span class="product-details">10mg</span></td><td class="product-price">45 zł</td></tr>
+            <tr><td><span class="product-name">HGH</span> <span class="product-details">10*10jm</span></td><td class="product-price">420 zł</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <!-- iOS Icons -->
-    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <section id="sepah">
+      <h2>SEPAH</h2>
+      <p class="text-gray-400">Strona producenta: <a href="http://www.sepahchemie.com" target="_blank">www.sepahchemie.com</a></p>
+      <h3>Oral - 1 op./100 tab/5*20 blister</h3>
+      <div class="table-wrapper"><table><thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead><tbody>
+        <tr><td><span class="product-name">Methanol (metanabol)</span> <span class="product-details">10mg</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Stanol (winstrol)</span> <span class="product-details">10mg</span></td><td class="product-price">50 zł</td></tr>
+        <tr><td><span class="product-name">Turinol (turanabol)</span> <span class="product-details">10mg</span></td><td class="product-price">70 zł</td></tr>
+        <tr><td><span class="product-name">Oxanol(oxandrolone)</span> <span class="product-details">10mg</span></td><td class="product-price">110 zł</td></tr>
+        <tr><td><span class="product-name">Anadrol (anapolon)</span> <span class="product-details">25mg</span></td><td class="product-price">80 zł</td></tr>
+        <tr><td><span class="product-name">Cialest (tadalafil)</span> <span class="product-details">10mg</span></td><td class="product-price">70 zł</td></tr>
+        <tr><td><span class="product-name">Clomest (clomid)</span> <span class="product-details">25mg</span></td><td class="product-price">60 zł</td></tr>
+        <tr><td><span class="product-name">Nolvamest (tamoxifen)</span> <span class="product-details">20mg</span></td><td class="product-price">60 zł</td></tr>
+        <tr><td><span class="product-name">Aromest (exemestane)</span> <span class="product-details">10mg</span></td><td class="product-price">110 zł</td></tr>
+      </tbody></table></div>
 
-    <link rel="stylesheet" href="/fontawesome/css/all.min.css">
-    <style>
-        :root {
-            /* NEW DARK THEME: "Vibrant Indigo" */
-            --bg-primary: #1E1B4B; /* indigo-950 */
-            --bg-surface: #312E81; /* indigo-900 */
-            --border: #4338CA; /* indigo-700 */
-            --text-primary: #F8FAFC; /* slate-50 */
-            --text-secondary: #94A3B8; /* slate-400 */
-            --text-tertiary: #64748B; /* slate-500 */
-            --accent-primary: #22D3EE; /* cyan-400 */
-            --accent-hover: #67E8F9; /* cyan-300 */
-            --accent-primary-rgb: 34, 211, 238;
-            --success: #4ADE80; /* green-400 */
-            --success-hover: #86EFAC; /* green-300 */
-            --error: #F472B6; /* pink-400 */
-            --error-hover: #F9A8D4; /* pink-300 */
-            --shadow-color: rgba(34, 211, 238, 0.1);
-        }
-        
-        html.light {
-            /* REFRESHED LIGHT THEME: "Modern Professional" */
-            --bg-primary: #f8fafc; /* slate-50 */
-            --bg-surface: #ffffff;
-            --border: #e2e8f0; /* slate-200 */
-            --text-primary: #0f172a; /* slate-900 */
-            --text-secondary: #475569; /* slate-600 */
-            --text-tertiary: #94a3b8; /* slate-400 */
-            --accent-primary: #4f46e5;
-            --accent-hover: #6366f1;
-            --accent-primary-rgb: 79, 70, 229;
-            --success: #16a34a;
-            --success-hover: #15803d;
-            --error: #dc2626;
-            --error-hover: #b91c1c;
-            --shadow-color: rgba(0, 0, 0, 0.07);
-        }
+      <h3>INJ - 1 opakowanie/5 ampułek/1 ml</h3>
+      <div class="table-wrapper"><table><thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead><tbody>
+        <tr><td><span class="product-name">Anabol (DHB)</span> <span class="product-details">75mg</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Durabol (nandrolone decanoate)</span> <span class="product-details">250mg</span></td><td class="product-price">32 zł</td></tr>
+        <tr><td><span class="product-name">Durabol (nandrolone phenylypropionate)</span> <span class="product-details">100mg</span></td><td class="product-price">27 zł</td></tr>
+        <tr><td><span class="product-name">Boldebol (boldenon)</span> <span class="product-details">250mg</span></td><td class="product-price">32 zł</td></tr>
+        <tr><td><span class="product-name">Trenbol (trenbolone acetate)</span> <span class="product-details">100mg</span></td><td class="product-price">50 zł</td></tr>
+        <tr><td><span class="product-name">Trenbol (trenbolone enethate)</span> <span class="product-details">200mg</span></td><td class="product-price">55 zł</td></tr>
+        <tr><td><span class="product-name">Drostanol (drostanolone propionate)</span> <span class="product-details">100mg</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Drostanol (drostanolone enenthate)</span> <span class="product-details">200mg</span> <span class="note">(brak, ma być wkrótce)</span></td><td class="product-price">50 zł</td></tr>
+        <tr><td><span class="product-name">Primabol (methenolone enenthate)</span> <span class="product-details">100mg</span> <span class="note">(w krótce)</span></td><td class="product-price">70 zł</td></tr>
+        <tr><td><span class="product-name">Testovis (test.propionat)</span> <span class="product-details">100 mg</span></td><td class="product-price">21 zł</td></tr>
+        <tr><td><span class="product-name">Testovis (test enentat)</span> <span class="product-details">250mg</span></td><td class="product-price">27 zł</td></tr>
+        <tr><td><span class="product-name">TestovisC (test cypionat)</span> <span class="product-details">250mg</span></td><td class="product-price">27 zł</td></tr>
+        <tr><td><span class="product-name">Sustavis (test mix)</span> <span class="product-details">250mg</span></td><td class="product-price">27 zł</td></tr>
+        <tr><td><span class="product-name">Testovis</span> <span class="product-details">125mg (test prop 50 mg/test phenyl 75mg)</span></td><td class="product-price">23 zł</td></tr>
+        <tr><td><span class="product-name">Testovis</span> <span class="product-details">150mg (test acetat 50mg/test prop 50mg/test phenyl 50mg)</span></td><td class="product-price">25 zł</td></tr>
+        <tr><td><span class="product-name">Testovis</span> <span class="product-details">300mg (test acetat 50mg/phenyl 100mg/enentat 150mg)</span></td><td class="product-price">30 zł</td></tr>
+        <tr><td><span class="product-name">Androgen</span> <span class="product-details">150mg (test phenyl50mg/tren ace 50mg/masteron prop 50mg)</span></td><td class="product-price">55 zł</td></tr>
+        <tr><td><span class="product-name">Testovis</span> <span class="product-details">150mg (test phenyl 150mg)</span> <span class="note">(w krótce)</span></td><td class="product-price">25 zł</td></tr>
+        <tr><td><span class="product-name">Androgen</span> <span class="product-details">150 (test phenyl 75 mg/75 mg nandrolone phenyl)</span></td><td class="product-price">30 zł</td></tr>
+        <tr><td><span class="product-name">HGH</span> <span class="product-details">10*12 iu</span></td><td class="product-price">580 zł</td></tr>
+      </tbody></table></div>
+    </section>
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-        }
-        .mono-font {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-        }
-        .card {
-            background-color: var(--bg-surface);
-            box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
-            border-radius: 1rem; /* 16px */
-            border: 1px solid var(--border);
-            transition: box-shadow 150ms ease-out, transform 150ms ease-out;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
-        }
-        html.light .card {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 3px var(--shadow-color);
-        }
-        .fade-in {
-            animation: fadeIn 150ms ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.98); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .slide-in-right {
-            animation: slideInRight 150ms ease-out;
-        }
-        @keyframes slideInRight {
-            from { transform: translateX(100%); }
-            to { transform: translateX(0); }
-        }
-        .slide-out-right {
-            animation: slideOutRight 150ms ease-out;
-        }
-        @keyframes slideOutRight {
-            from { transform: translateX(0); }
-            to { transform: translateX(100%); }
-        }
-        
-        /* PWA Install Button */
-        .pwa-install-btn {
-            background-color: var(--accent-primary);
-            color: var(--bg-primary);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 150ms ease-out;
-        }
+    <section id="pozostale">
+      <h2>Pozostałe / Apteka</h2>
+      <div class="table-wrapper"><table><thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead><tbody>
+        <tr><td><span class="product-name">Novothyral T3+T4 Apteka</span></td><td class="product-price">95 zł</td></tr>
+        <tr><td><span class="product-name">Heparegen</span> <span class="product-details">(100 mg/100 tab)</span></td><td class="product-price">190 zł</td></tr>
+        <tr><td><span class="product-name">Exemestan Apteka</span> <span class="product-details">(25 mg/30 tab)</span></td><td class="product-price">120 zł</td></tr>
+        <tr><td><span class="product-name">Anastrozol Apteka</span> <span class="product-details">(1 mg/28 tab)</span></td><td class="product-price">100 zł</td></tr>
+        <tr><td><span class="product-name">Letrozole Apteka</span> <span class="product-details">(2.5 mg/30 tab)</span></td><td class="product-price">90 zł</td></tr>
+        <tr><td><span class="product-name">Salbutamol Apteka</span> <span class="product-details">(4 mg/25 tab)</span></td><td class="product-price">20 zł</td></tr>
+        <tr><td><span class="product-name">Tussipect Apteka</span> <span class="product-details">(20 tab)</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Nolvadex Apteka</span> <span class="product-details">(20 mg/30 tab)</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Insulina krótka Lisopro/Pen</span> <span class="product-details">(300 iu)</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">DNP</span> <span class="product-details">(250 mg/1 caps)</span></td><td class="product-price">6 zł</td></tr>
+        <tr><td><span class="product-name">Clomid Grecja</span> <span class="product-details">(50 mg/24 tab)</span></td><td class="product-price">28 zł</td></tr>
+        <tr><td><span class="product-name">Zopiclone</span> <span class="product-details">(7.5 mg/10 tab)</span> <span class="note">(nasenne)</span></td><td class="product-price">28 zł</td></tr>
+        <tr><td><span class="product-name">Viagra</span> <span class="product-details">(200 mg/10 tab)</span></td><td class="product-price">35 zł</td></tr>
+        <tr><td><span class="product-name">Viagra z Dapoxetine</span> <span class="product-details">(100 mg/60 mg/4 tab)</span></td><td class="product-price">15 zł</td></tr>
+        <tr><td><span class="product-name">HCG Pregnyl Grecja</span> <span class="product-details">5000 iu</span></td><td class="product-price">35 zł</td></tr>
+        <tr><td><span class="product-name">Kamagra żelki</span> <span class="product-details">(100 mg/7 sasz.)</span></td><td class="product-price">38 zł</td></tr>
+        <tr><td><span class="product-name">Hydroksyzyna</span> <span class="product-details">(25 mg/30 tab)</span> <span class="note">(uspakajające, nasenne)</span></td><td class="product-price">35 zł</td></tr>
+        <tr><td><span class="product-name">Meldonium</span> <span class="product-details">(500 mg/60 caps)</span></td><td class="product-price">160 zł</td></tr>
+        <tr><td><span class="product-name">Armadofinil</span> <span class="product-details">(150mg/ 10 tab)</span></td><td class="product-price">40 zł</td></tr>
+        <tr><td><span class="product-name">Megace</span></td><td class="product-price">160 zł</td></tr>
+        <tr><td><span class="product-name">Izotek</span></td><td class="product-price">160 zł</td></tr>
+        <tr><td><span class="product-name">Woda do iniekcji</span> <span class="product-details">(5 ml)</span></td><td class="product-price">4.30 zł</td></tr>
+        <tr><td><span class="product-name">Sibutramina</span> <span class="product-details">100 tab/20mg</span></td><td class="product-price">160 zł</td></tr>
+        <tr><td><span class="product-name">TAD</span> <span class="product-details">10*600 mg</span></td><td class="product-price">200 zł</td></tr>
+        <tr><td><span class="product-name">Cialis vidalista</span> <span class="product-details">10/20mg</span></td><td class="product-price">30 zł</td></tr>
+        <tr><td><span class="product-name">Tramal retard</span> <span class="product-details">50/200mg</span></td><td class="product-price">-</td></tr>
+      </tbody></table></div>
+      <h3>HGH 100 iu</h3>
+      <div class="table-wrapper"><table><thead><tr><th>Produkt</th><th>Cena</th><th></th></tr></thead><tbody>
+        <tr><td><span class="product-name">Androchem</span> <span class="product-details">10*10 iu liquid</span></td><td class="product-price">480 zł</td></tr>
+        <tr><td><span class="product-name">Androchem</span> <span class="product-details">10*10 iu</span></td><td class="product-price">480 zł</td></tr>
+        <tr><td><span class="product-name">Sepah</span> <span class="product-details">10*12 iu</span></td><td class="product-price">580 zł</td></tr>
+      </tbody></table></div>
+    </section>
 
-        .pwa-install-btn:hover {
-            background-color: var(--accent-hover);
-        }
+  </div>
 
-        /* Responsiveness for PWA */
-        @media all and (display-mode: standalone) {
-          body {
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
-            padding-right: env(safe-area-inset-right, 0px);
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cartList = document.getElementById('cart-list');
+      const subtotalEl = document.getElementById('subtotal');
+      const shippingFeeEl = document.getElementById('shipping-fee');
+      const grandTotalEl = document.getElementById('grand-total');
+      const shippingLabel = document.getElementById('shipping-label');
+      const shippingOverlay = document.getElementById('shippingOverlay');
+      const shippingForm = document.getElementById('shipping-form');
+      const shipButtons = document.querySelectorAll('.ship-btn');
+      const searchInput = document.getElementById('searchInput');
+      const noResultsMessage = document.getElementById('no-results');
+      const exportBtn = document.getElementById('exportBtn');
+      const clearCartBtn = document.getElementById('clearCart');
+      const openShippingBtn = document.getElementById('openShipping');
+      const closeShippingBtn = document.getElementById('closeShipping');
+      const categoryNav = document.getElementById('category-nav');
+      const sections = document.querySelectorAll('section[id]');
+      const cartWidget = document.querySelector('.cart-widget');
+      const cartHeader = document.querySelector('.cart-header');
+
+      const shippingNames = { pl: 'Polska', ue: 'Unia Europejska', world: 'Reszta świata' };
+
+      let cart = [];
+      let shipping = { type: null, fee: 0, data: {} };
+      let cartCollapsed = true;
+
+      // Cart visibility
+      cartHeader.addEventListener('click', () => {
+        cartCollapsed = !cartCollapsed;
+        cartWidget.classList.toggle('collapsed', cartCollapsed);
+        saveState();
+      });
+
+      // Category navigation
+      sections.forEach(section => {
+        const name = section.querySelector('h2').textContent;
+        const link = document.createElement('a');
+        link.href = `#${section.id}`;
+        link.textContent = name;
+        link.className = 'category-link';
+        link.addEventListener('click', e => { e.preventDefault(); document.querySelector(link.getAttribute('href')).scrollIntoView({behavior: 'smooth'}); });
+        categoryNav.appendChild(link);
+      });
+
+      // Add buttons dynamically
+      document.querySelectorAll('table tbody tr').forEach(row => {
+        const priceCell = row.querySelector('td:nth-child(2)');
+        const note = row.querySelector('.note');
+        const addCell = document.createElement('td');
+        addCell.style.textAlign = 'right';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'add-btn';
+        btn.textContent = 'Dodaj';
+        if (note && note.textContent.toLowerCase().includes('brak')) {
+          btn.disabled = true;
+          btn.title = 'Niedostępne';
+        }
+        btn.addEventListener('click', () => {
+          const name = row.querySelector('.product-name')?.innerText.trim() || row.cells[0].innerText.trim();
+          const details = row.querySelector('.product-details')?.innerText.trim() || '';
+          const priceText = priceCell.innerText.trim().replace(/[^0-9.,-]/g, '').replace(',', '.');
+          const price = parseFloat(priceText) || 0;
+          const id = `${name} ${details}`.trim();
+          const existing = cart.find(item => item.id === id);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({ id, name, details, price, qty: 1 });
           }
+          cartCollapsed = false;
+          cartWidget.classList.remove('collapsed');
+          saveState();
+          renderCart();
+        });
+        addCell.appendChild(btn);
+        row.appendChild(addCell);
+      });
+
+      // Search filtering
+      searchInput.addEventListener('keyup', () => {
+        const filter = searchInput.value.toLowerCase();
+        let totalVisible = 0;
+        sections.forEach(section => {
+          const rows = section.querySelectorAll('tbody tr');
+          let visibleInSection = 0;
+          rows.forEach(row => {
+            const txt = row.innerText.toLowerCase();
+            if (txt.includes(filter)) {
+              row.style.display = '';
+              visibleInSection++;
+            } else {
+              row.style.display = 'none';
+            }
+          });
+          const headers = [section.querySelector('h2'), ...section.querySelectorAll('h3'), section.querySelector('p')].filter(Boolean);
+          headers.forEach(h => h.style.display = visibleInSection ? '' : 'none');
+          section.style.display = visibleInSection ? '' : 'none';
+          totalVisible += visibleInSection;
+        });
+        noResultsMessage.classList.toggle('hidden', totalVisible !== 0);
+      });
+
+      // Shipping selection templates
+      const shippingTemplates = {
+        pl: {
+          fields: [
+            { label: 'Imię i nazwisko', name: 'fullName' },
+            { label: 'Ulica, numer domu, mieszkania', name: 'street' },
+            { label: 'Adres email', name: 'email' },
+            { label: 'Telefon komórkowy', name: 'phone' }
+          ],
+          note: 'Uwaga. Do Twojego zamówienia zostanie doliczone 50zł za przesyłkę..'
+        },
+        ue: {
+          fields: [
+            { label: 'Imię i nazwisko', name: 'fullName' },
+            { label: 'Ulica, numer domu, mieszkania', name: 'street' },
+            { label: 'Kod pocztowy, miasto', name: 'postalCity' },
+            { label: 'Kraj w UE', name: 'country' },
+            { label: 'Adres email', name: 'email' }
+          ],
+          note: 'Uwaga. Do Twojego zamówienia zostanie doliczone 90zł za przesyłkę..'
+        },
+        world: {
+          fields: [
+            { label: 'Imię i nazwisko', name: 'fullName' },
+            { label: 'Ulica, numer domu, mieszkania', name: 'street' },
+            { label: 'Kod pocztowy, miasto', name: 'postalCity' },
+            { label: 'Kraj', name: 'country' },
+            { label: 'Adres email', name: 'email' },
+            { label: 'Numer telefonu', name: 'phone' }
+          ],
+          note: 'Uwaga. Do Twojego zamówienia zostanie doliczone 120zł za przesyłkę..'
         }
-    </style>
-<!-- Importmap usunięte - wszystkie zależności są teraz bundlowane lokalnie przez Vite -->
-  <script type="module" crossorigin src="/assets/index-D6tL8QhG.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CoP5tFnH.css">
-<link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
-<body class="bg-[var(--bg-primary)] text-[var(--text-primary)]">
-    <div id="root"></div>
-<script>
-    let deferredPrompt;
-    let installPromptShown = false;
+      };
 
-    const notificationContainer = document.createElement('div');
-    notificationContainer.id = 'pwa-install-notification';
-    notificationContainer.style.cssText = 'position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--bg-surface); color: var(--text-primary); padding: 15px 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; display: none; align-items: center; gap: 15px; border: 1px solid var(--border);';
-notificationContainer.innerHTML = `
-	        <span style="font-weight: 600;">Zainstaluj aplikację TimeApp®️, aby korzystać z niej offline!</span>
-	        <button id="pwa-install-button-in-notification" class="pwa-install-btn" style="padding: 8px 15px; font-size: 14px; background-color: var(--accent-primary); color: var(--bg-primary); border: none; border-radius: 6px; cursor: pointer; transition: background-color: 0.2s;">Zainstaluj</button>
-	        <button id="pwa-dismiss-button" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 18px;">&times;</button>
-	    `;
-    document.body.appendChild(notificationContainer);
+      function renderShippingForm(type, fee) {
+        const tpl = shippingTemplates[type];
+        if (!tpl) { shippingForm.innerHTML = ''; return; }
+        const values = shipping.data || {};
+        shippingForm.innerHTML = `
+          <div class="form-grid">
+            ${tpl.fields.map(f => `
+              <div class="form-row">
+                <label for="${f.name}">${f.label}</label>
+                <input id="${f.name}" name="${f.name}" class="input" value="${values[f.name] || ''}" />
+              </div>`).join('')}
+            <div class="shipping-note">${tpl.note}</div>
+            <div class="cart-actions" style="margin-top:0.6rem;">
+              <button id="saveShipping" class="btn btn-primary" type="button">Zapisz dane</button>
+            </div>
+          </div>`;
+        const saveBtn = shippingForm.querySelector('#saveShipping');
+        saveBtn.addEventListener('click', () => {
+          const data = {};
+          tpl.fields.forEach(f => { data[f.name] = shippingForm.querySelector(`#${f.name}`).value.trim(); });
+          shipping = { type, fee, data };
+          saveState();
+          renderCart();
+          hideShipping();
+        });
+      }
 
-    const installButtonInNotification = document.getElementById('pwa-install-button-in-notification');
-    const dismissButton = document.getElementById('pwa-dismiss-button');
+      shipButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          shipButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const type = btn.dataset.type;
+          const fee = parseFloat(btn.dataset.fee) || 0;
+          shipping.type = type;
+          shipping.fee = fee;
+          renderShippingForm(type, fee);
+        });
+      });
 
-    function showInstallPromptNotification() {
-        // Sprawdzenie, czy aplikacja jest już zainstalowana (standalone)
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-            return;
-        }
-        if (installPromptShown) return;
-        notificationContainer.style.display = 'flex';
-        installPromptShown = true;
-    }
+      function showShipping() {
+        shippingOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function hideShipping() {
+        shippingOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+      openShippingBtn.addEventListener('click', showShipping);
+      closeShippingBtn.addEventListener('click', hideShipping);
+      shippingOverlay.addEventListener('click', e => { if (e.target === shippingOverlay) hideShipping(); });
 
-    function hideInstallPromptNotification() {
-        notificationContainer.style.display = 'none';
-    }
-
-    installButtonInNotification.addEventListener('click', (e) => {
-        hideInstallPromptNotification();
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then((choiceResult) => {
-                if (choiceResult.outcome === 'accepted') {
-                    console.log('User accepted the install prompt');
-                } else {
-                    console.log('User dismissed the install prompt');
-                }
-                deferredPrompt = null;
+      // Cart rendering
+      function renderCart() {
+        cartList.innerHTML = '';
+        if (cart.length === 0) {
+          cartList.innerHTML = '<p class="text-sm text-gray-400">Koszyk jest pusty.</p>';
+        } else {
+          cart.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'cart-item';
+            row.innerHTML = `
+              <div>
+                <h4>${item.name}</h4>
+                <div class="cart-meta">${item.details || ''}</div>
+                <div class="qty-controls">
+                  <label>Ilość</label>
+                  <input type="number" min="1" class="qty-input" value="${item.qty}" />
+                  <button class="remove-btn" title="Usuń">✕</button>
+                </div>
+              </div>
+              <div class="cart-price">${(item.price * item.qty).toFixed(2)} zł</div>`;
+            const qtyInput = row.querySelector('.qty-input');
+            const removeBtn = row.querySelector('.remove-btn');
+            qtyInput.addEventListener('input', () => {
+              const val = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+              item.qty = val;
+              saveState();
+              renderCart();
             });
+            removeBtn.addEventListener('click', () => {
+              cart = cart.filter(c => c.id !== item.id);
+              saveState();
+              renderCart();
+            });
+            cartList.appendChild(row);
+          });
         }
-    });
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const fee = shipping.fee || 0;
+        subtotalEl.textContent = `${subtotal.toFixed(2)} zł`;
+        shippingFeeEl.textContent = `${fee.toFixed(2)} zł`;
+        grandTotalEl.textContent = `${(subtotal + fee).toFixed(2)} zł`;
+        const shipName = shipping.type ? shippingNames[shipping.type] || shipping.type.toUpperCase() : 'nie wybrano';
+        shippingLabel.textContent = shipping.type ? `Dostawa: ${shipName} (+${fee} zł)` : 'Dostawa: nie wybrano';
+      }
 
-    dismissButton.addEventListener('click', hideInstallPromptNotification);
+      function saveState() {
+        const state = { cart, shipping, cartCollapsed };
+        localStorage.setItem('priceListState', JSON.stringify(state));
+      }
+      function loadState() {
+        const raw = localStorage.getItem('priceListState');
+        if (!raw) return;
+        try {
+          const state = JSON.parse(raw);
+          cart = state.cart || [];
+          shipping = state.shipping || { type: null, fee: 0, data: {} };
+          cartCollapsed = state.cartCollapsed !== false; // Default to true if not set
+          cartWidget.classList.toggle('collapsed', cartCollapsed);
+          if (shipping.type) {
+            shipButtons.forEach(b => {
+              if (b.dataset.type === shipping.type) b.classList.add('active');
+            });
+            renderShippingForm(shipping.type, shipping.fee);
+          }
+        } catch (e) { console.warn('Nie można odczytać stanu', e); }
+      }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        // Użycie setTimeout, aby dać czas na załadowanie interfejsu i uniknąć natychmiastowego, irytującego monitu
-        showInstallPromptNotification(); 
-    });
+      clearCartBtn.addEventListener('click', () => {
+        cart = [];
+        saveState();
+        renderCart();
+      });
 
-    window.addEventListener('appinstalled', (evt) => {
-        console.log('App was installed.');
-        hideInstallPromptNotification();
+      // Export HTML
+      exportBtn.addEventListener('click', () => {
+        if (cart.length === 0) { alert('Koszyk jest pusty.'); return; }
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const total = subtotal + (shipping.fee || 0);
+        const rows = cart.map(i => `<tr><td>${i.name}${i.details ? ' ' + i.details : ''}</td><td style="text-align:center;">${i.qty}</td><td style="text-align:right;">${(i.price * i.qty).toFixed(2)} zł</td></tr>`).join('');
+        const shipTpl = shippingTemplates[shipping.type];
+        const shipInfo = shipping.type && shipTpl
+          ? shipTpl.fields.map(f => shipping.data?.[f.name] ? `<div><strong>${f.label}:</strong> ${shipping.data[f.name]}</div>` : '').join('') || '<div>Nie podano danych.</div>'
+          : '<div>Nie podano danych.</div>';
+        const shipName = shipping.type ? shippingNames[shipping.type] || shipping.type.toUpperCase() : 'nie wybrano';
+        const html = `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Podsumowanie zamówienia</title><style>
+          :root{--bg:#0b1220;--panel:#0f172a;--border:#1f2937;--text:#e5e7eb;--muted:#cbd5e1;--accent:#67e8f9;}
+          *{box-sizing:border-box;}body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);padding:16px;margin:0;}
+          h1{color:var(--accent);text-align:center;margin:0 0 12px;font-size:24px;}
+          .panel{max-width:880px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.45);}
+          table{width:100%;border-collapse:collapse;margin-top:10px;}
+          th,td{padding:8px;border-bottom:1px solid var(--border);}
+          th{text-align:left;background:#111827;letter-spacing:0.04em;font-size:12px;color:#94a3b8;text-transform:uppercase;}
+          tfoot td{font-weight:800;}
+          .meta{margin-top:12px;line-height:1.35;font-size:14px;color:var(--muted);}
+          @media(max-width:640px){h1{font-size:20px;}th,td{padding:6px;font-size:13px;} .panel{padding:12px;}}
+        </style></head><body><div class="panel"><h1>Podsumowanie zamówienia</h1>
+          <table><thead><tr><th>Produkt</th><th>Ilość</th><th style="text-align:right;">Kwota</th></tr></thead><tbody>${rows}</tbody>
+          <tfoot>
+            <tr><td colspan="2">Suma produktów</td><td style="text-align:right;">${subtotal.toFixed(2)} zł</td></tr>
+            <tr><td colspan="2">Wysyłka</td><td style="text-align:right;">${(shipping.fee || 0).toFixed(2)} zł</td></tr>
+            <tr><td colspan="2">Razem</td><td style="text-align:right;">${total.toFixed(2)} zł</td></tr>
+          </tfoot></table>
+          <div class="meta"><strong>Dostawa:</strong> ${shipName}</div>
+          <div class="meta"><strong>Dane adresowe:</strong><br>${shipInfo}</div>
+        </div></body></html>`;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'podsumowanie.html';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      loadState();
+      renderCart();
     });
-</script>
+  </script>
 </body>
 </html>
